@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>📊 Pictogram Lab – Game, Data Sheet & Questions</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0f3a;--cd:#17206e;--ln:#3a52d8;--bl:#27c4ff;--pu:#a259ff;--ye:#ffe14d;--gr:#39ff88;--rd:#ff5c7a;--tx:#f4f7ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}html{font-size:clamp(15px,1.25vw,22px)}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#3a1f9a,var(--bg) 60%);color:var(--tx);font-family:"Trebuchet MS",Verdana,sans-serif;line-height:1.35}
+header{padding:.6rem 1.2rem;background:linear-gradient(90deg,#2e7dff,#8a4dff);border-bottom:.2rem solid var(--ye)}header h1{margin:0;font-size:1.6rem}
+h2{margin:.2rem 0 .5rem;color:var(--ye)}h3{margin:.3rem 0;color:var(--bl)}
+button,select,input{font:inherit;border-radius:.8rem;border:.15rem solid var(--bl);background:#101a6a;color:var(--tx);padding:.3rem .9rem;margin:.15rem;cursor:pointer}
+button{font-weight:bold}button:hover{background:#2a3aaa}.pri{background:var(--pu);border-color:var(--pu)}.on{background:var(--ye)!important;color:#111!important;border-color:var(--ye)!important}
+.ok{background:#0c6a3a!important;border-color:var(--gr)!important}.no{background:#7a1a38!important;border-color:var(--rd)!important}
+#tabs{display:flex;gap:.5rem;padding:.5rem .8rem;background:#0b1250}#tabs button{flex:1;font-size:1.15rem}
+.pn{display:none;padding:.8rem 1.2rem;max-width:1200px;margin:auto}.pn.sh{display:block}
+.c{background:var(--cd);border:.15rem solid var(--ln);border-radius:1.1rem;padding:.7rem 1rem;margin:.6rem 0}
+.row{display:flex;flex-wrap:wrap;gap:1rem}.row>*{flex:1 1 24rem}
+.stat{display:flex;flex-wrap:wrap;gap:.6rem}.stat span{background:#0b1250;border-radius:1rem;padding:.2rem .9rem;font-size:1.1rem}
+.pr{display:flex;align-items:center;gap:.6rem;font-size:1.6rem;border-bottom:.1rem solid var(--ln);padding:.1rem .3rem}.pl{width:9rem;font-size:1.05rem;flex:none}.ps{flex:1;letter-spacing:2px}
+.bb{flex:1;height:1.4rem;background:#0a0f3a;border-radius:.4rem;overflow:hidden}.bb i{display:block;height:100%}.pr b{font-size:1.1rem;min-width:2rem;text-align:right}
+.key{background:#0b1250;border-radius:.6rem;padding:.1rem .8rem;display:inline-block;margin:.2rem 0}
+.opt{font-size:1.5rem;min-width:6rem}.big{font-size:1.4rem;font-weight:bold;margin:.4rem 0}
+.q2{color:var(--gr);font-weight:bold;font-size:1.2rem}.pop{animation:po .4s}@keyframes po{50%{transform:scale(1.15)}}
+.fb{display:flex;gap:.5rem;align-items:center;background:#fff;color:#222;border-radius:.4rem;padding:.2rem .5rem;margin-bottom:.4rem}.fb b{color:#1a73e8;min-width:3rem}.fb span{flex:1;font-family:Arial,sans-serif}
+table.t{border-collapse:collapse;width:100%;background:#fff;color:#202124;font-family:Arial,sans-serif}table.t th{background:#f1f3f4;color:#5f6368;font-weight:normal;border:1px solid #dadce0;padding:2px 8px;font-size:.9rem}
+table.t td{border:1px solid #dadce0;padding:0;height:2.1rem;font-size:1.05rem}table.t td input{width:100%;height:100%;border:0;border-radius:0;margin:0;background:transparent;color:#202124;padding:0 .5rem}table.t td.hd{font-weight:bold;background:#e8f0fe;padding:0 .5rem}table.t td.sel{outline:3px solid #1a73e8;outline-offset:-3px}table.t td.cc{padding:0 .5rem;white-space:nowrap;overflow:hidden}
+</style></head><body>
+<header><h1>📊 Pictogram Lab</h1></header>
+<div id="tabs"><button onclick="go(0)">🎮 Pictogram Game</button><button onclick="go(1)">📋 Data Sheet &amp; Graph</button><button onclick="go(2)">❓ Answer Questions</button></div>
+<div id="g" class="pn"></div><div id="d" class="pn"></div><div id="q" class="pn"></div>
+<script>
+const $=s=>document.querySelector(s),sh=a=>[...a].sort(()=>Math.random()-.5),R=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),sym=n=>(String(n).match(/\p{Extended_Pictographic}/u)||["⭐"])[0];
+function go(i){["g","d","q"].forEach((x,j)=>$("#"+x).classList.toggle("sh",i==j));[...$("#tabs").children].forEach((b,j)=>b.classList.toggle("on",i==j));if(i==1)upd();if(i==2)qr()}
+function no(a){const s=[a];for(const d of sh([-2,-1,1,2,3]))if(s.length<3&&a+d>=0&&!s.includes(a+d))s.push(a+d);return s.map((x,i)=>[x,i==0])}
+/* ===== GAME ===== */
+const TOP=[["Fruit","🍎","🍌","🍇","🍓"],["Pets","🐶","🐱","🐰","🐠"],["Toys","🧸","🚗","⚽","🪁"]];
+let best=0;try{best=+localStorage.getItem("pgbest")||0}catch(e){}
+let G={lv:1,r:0,s:0,st:0,ok:0};
+function gStart(lv){G={lv,r:0,s:0,st:0,ok:0};gNext()}
+function stats(){return`<div class="stat"><span>⭐ Score <b>${G.s}</b></span><span>🔥 Streak <b>${G.st}</b></span><span>🎯 Round <b>${Math.min(G.r+1,10)}/10</b></span><span>🏆 Best <b>${best}</b></span></div>`}
+function gHome(){$("#g").innerHTML=`<div class="c"><h2>🎮 Pictogram Pop!</h2><p class="big">Read the pictogram and win points! Correct = 10 points, streaks give bonus points. 10 rounds.</p><button class="pri opt" onclick="gStart(1)">🌱 Easy: 1 symbol = 1</button><button class="pri opt" onclick="gStart(2)">🚀 Medium: 1 symbol = 2</button><p>🏆 Best score: <b>${best}</b></p></div>`}
+function gNext(){if(G.r>=10){const st=G.ok>=9?3:G.ok>=6?2:1;if(G.s>best){best=G.s;try{localStorage.setItem("pgbest",best)}catch(e){}}
+$("#g").innerHTML=`<div class="c"><h2>🏁 Game over!</h2><p class="big">${"⭐".repeat(st)}${"☆".repeat(3-st)} Score: ${G.s} · Correct: ${G.ok}/10</p><p>${G.s>=best&&G.s>0?"🏆 New best score!":""}</p><button class="pri opt" onclick="gStart(${G.lv})">🔁 Play again</button><button class="opt" onclick="gHome()">🏠 Levels</button></div>`;return}
+const key=G.lv==1?1:2,t=TOP[R(3)],n=G.lv==1?3:4,e=t.slice(1).sort(()=>Math.random()-.5).slice(0,n),u=sh([1,2,3,4,5,6,7,8]).slice(0,n),c=u.map(x=>x*key);
+const ty=["c","m","l","d","t"][R(5)];let q,o,w;
+if(ty=="c"){const r=R(n);q=`How many ${e[r]}?`;o=no(c[r]);w=`${u[r]} symbols × ${key} = ${c[r]}`}
+else if(ty=="m"||ty=="l"){const v=ty=="m"?Math.max(...c):Math.min(...c);q=ty=="m"?"Which has the MOST? 🏆":"Which has the LEAST? 🔻";o=e.map((x,i)=>[x,c[i]==v]);w=ty=="m"?"MOST is the longest row.":"LEAST is the shortest row."}
+else if(ty=="d"){let i=R(n),j;do j=R(n);while(j==i);if(c[i]<c[j])[i,j]=[j,i];q=`How many MORE ${e[i]} than ${e[j]}?`;o=no(c[i]-c[j]);w=`${c[i]} − ${c[j]} = ${c[i]-c[j]}`}
+else{const s=c.reduce((a,b)=>a+b);q="How many altogether?";o=no(s);w=`Add them up: ${c.join(" + ")} = ${s}`}
+$("#g").innerHTML=`<div class="c">${stats()}<div class="key">Key: each symbol = <b>${key}</b></div>${e.map((x,i)=>`<div class="pr"><span class="pl">${x}</span><span class="ps">${x.repeat(u[i])}</span></div>`).join("")}<div class="big">${q}</div><div id="go">${sh(o).map(a=>`<button class="opt" data-c="${a[1]?1:0}">${a[0]}</button>`).join("")}</div><div id="gf"></div></div>`;
+$("#go").onclick=ev=>{const k=ev.target.dataset.c;if(k==null)return;[...$("#go").children].forEach(x=>{x.disabled=true;if(x.dataset.c=="1")x.classList.add("ok");else if(x==ev.target)x.classList.add("no")});$("#go").onclick=null;let m;
+if(k=="1"){G.st++;G.ok++;const p=10+Math.min(15,5*(G.st-1));G.s+=p;m=`🎉 Correct! +${p} points`}else{G.st=0;m="❌ Not quite."}G.r++;
+$("#gf").innerHTML=`<p class="q2 pop">${m} <span style="font-weight:normal">${w}</span></p><button class="pri" onclick="gNext()">Next ➡️</button>`}}
+gHome();
+/* ===== DATA SHEET ===== */
+let QS={n:0,s:0,cur:null,m:[]};
+const COL=["#27c4ff","#a259ff","#ffe14d","#39ff88","#ff5c7a","#ff9a3c"];
+let D=[{n:"🍎 Apples",v:4},{n:"🍌 Bananas",v:2},{n:"🍇 Grapes",v:5},{n:"🍓 Strawberries",v:3}],key=1,mode="p",CT="Our Favourite Fruit";
+function chart(){const mx=Math.max(1,...D.map(d=>d.v));return`<h3>${esc(CT)}</h3>`+(mode=="p"?`<div class="key">Key: each symbol = <b>${key}</b></div>`+D.map(d=>{const u=d.v/key,f=Math.floor(u);return`<div class="pr"><span class="pl">${esc(d.n)}</span><span class="ps">${sym(d.n).repeat(f)}${u%1?`<span style="font-size:.55em">${sym(d.n)}</span>`:""}</span><b>${d.v}</b></div>`}).join(""):D.map((d,i)=>`<div class="pr"><span class="pl">${esc(d.n)}</span><span class="bb"><i style="width:${d.v/mx*100}%;background:${COL[i%6]}"></i></span><b>${d.v}</b></div>`).join(""))}
+function build(){const L=D.length;$("#d").innerHTML=`<div class="c"><h2>📋 Data Sheet &amp; Graph</h2>
+<div>Topic: ${TOP.map((t,i)=>`<button onclick="preset(${i})">${t[1]} ${t[0]}</button>`).join("")}<button onclick="if(D.length<6){D.push({n:'⭐ New',v:1});build()}">➕ Row</button><button onclick="if(D.length>2){D.pop();build()}">➖ Row</button><button onclick="D.forEach(d=>d.v=0);build()">🧹 Clear counts</button></div>
+<div class="fb"><b id="nm">A2</b><span>ƒx</span><span id="fx" style="flex:6"></span></div>
+<div class="row"><div><table class="t" id="gr"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td class="hd">Item</td><td class="hd">Count</td><td class="hd">Pictogram</td></tr>
+${D.map((d,i)=>`<tr><th>${i+2}</th><td data-r="A${i+2}"><input data-i="${i}" data-k="n" value="${esc(d.n)}"></td><td data-r="B${i+2}"><input data-i="${i}" data-k="v" type="number" min="0" max="20" value="${d.v}"></td><td class="cc" data-r="C${i+2}" id="c${i}"></td></tr>`).join("")}
+<tr><th>${L+2}</th><td class="hd">Total</td><td class="hd" data-r="B${L+2}" id="tot"></td><td></td></tr></table>
+<p>🗳️ Class vote: tap to add a vote <span id="vt"></span></p></div>
+<div><div>Graph: <button id="mp" onclick="mode='p';upd()">🖼️ Pictogram</button><button id="mb" onclick="mode='b';upd()">📊 Bar chart</button> Key: <select onchange="key=+this.value;upd()"><option value="1">1 symbol = 1</option><option value="2">1 symbol = 2</option></select></div>
+<div>Title: <input id="ct" value="${esc(CT)}" oninput="CT=this.value;upd(1)" style="width:70%"></div><div id="ch" class="c" style="background:#0f1760"></div></div></div></div>`;
+$("#gr").oninput=e=>{const t=e.target;if(t.dataset.i==null)return;const d=D[t.dataset.i];if(t.dataset.k=="n")d.n=t.value;else d.v=Math.max(0,Math.min(20,+t.value||0));upd(1)};
+$("#gr").addEventListener("focusin",e=>sel(e.target.closest("td")));$("#gr").addEventListener("click",e=>sel(e.target.closest("td")));upd()}
+function sel(td){if(!td||!td.dataset.r)return;document.querySelectorAll("#gr td.sel").forEach(x=>x.classList.remove("sel"));td.classList.add("sel");$("#nm").textContent=td.dataset.r;const c=td.dataset.r[0],i=td.dataset.r.slice(1)-2;$("#fx").textContent=i>=D.length?`=SUM(B2:B${D.length+1})`:c=="A"?D[i].n:c=="B"?D[i].v:`=REPT("${sym(D[i].n)}",B${i+2}/${key})`}
+function upd(keep){if(!$("#gr"))return;D.forEach((d,i)=>{$("#c"+i).textContent=sym(d.n).repeat(Math.round(d.v/key))});$("#tot").textContent=D.reduce((a,d)=>a+d.v,0);$("#ch").innerHTML=chart();$("#mp").classList.toggle("on",mode=="p");$("#mb").classList.toggle("on",mode=="b");
+$("#vt").innerHTML=D.map((d,i)=>`<button onclick="vote(${i})">${sym(d.n)} +1</button>`).join("");QS.cur=null}
+function vote(i){D[i].v=Math.min(20,D[i].v+1);document.querySelector(`[data-i="${i}"][data-k="v"]`).value=D[i].v;upd()}
+function preset(i){const t=TOP[i];D=t.slice(1).map(e=>({n:e+" "+t[0],v:1+R(6)}));CT="Our Favourite "+t[0];build()}
+build();
+/* ===== QUESTIONS ===== */
+function qGen(){const c=D.map(d=>d.v),nm=D.map(d=>d.n),mx=Math.max(...c),mn=Math.min(...c),T=["c"],pr=[];
+if(c.filter(x=>x==mx).length==1)T.push("m");if(c.filter(x=>x==mn).length==1)T.push("l");c.forEach((a,i)=>c.forEach((b,j)=>{if(a>b)pr.push([i,j])}));if(pr.length)T.push("d");T.push("t");
+const t=T[R(T.length)];
+if(t=="c"){const r=R(c.length);return{t:`How many for ${nm[r]}?`,o:no(c[r]),w:`The sheet says ${c[r]}.`}}
+if(t=="m"||t=="l"){const v=t=="m"?mx:mn;return{t:t=="m"?"Which has the MOST? 🏆":"Which has the LEAST? 🔻",o:nm.map((x,i)=>[x,c[i]==v]),w:t=="m"?"MOST is the biggest count.":"LEAST is the smallest count."}}
+if(t=="d"){const[i,j]=pr[R(pr.length)];return{t:`How many MORE ${nm[i]} than ${nm[j]}?`,o:no(c[i]-c[j]),w:`${c[i]} − ${c[j]} = ${c[i]-c[j]}`}}
+const s=c.reduce((a,b)=>a+b);return{t:"How many altogether?",o:no(s),w:`${c.join(" + ")} = ${s}`}}
+function qr(){const e=$("#q");if(D.every(d=>d.v==0)){e.innerHTML=`<div class="c"><h2>❓ Answer Questions</h2><p class="big">Add some data in the Data Sheet first! 📋</p></div>`;return}
+if(QS.n>=5){e.innerHTML=`<div class="c"><h2>🏅 Score: ${QS.s} / 5</h2>${QS.m.length?"<b>Check your mistakes:</b>"+QS.m.map(q=>`<p>❌ ${q.t}<br>➡️ ${q.w}</p>`).join(""):"<p class='q2'>No mistakes! 🌟</p>"}<button class="pri" onclick="QS={n:0,s:0,cur:null,m:[]};qr()">🔁 Try again</button> <button onclick="go(1)">📋 Change the data</button></div>`;return}
+if(!QS.cur)QS.cur=qGen();const q=QS.cur;
+e.innerHTML=`<div class="c"><h2>❓ Questions about YOUR data</h2><div class="stat"><span>Question <b>${QS.n+1}/5</b></span><span>Score <b>${QS.s}</b></span></div><div class="row"><div id="qc" style="background:#0f1760;border-radius:1rem;padding:.5rem">${chart()}</div><div><div class="big">${esc(q.t)}</div><div id="qo">${sh(q.o).map(a=>`<button class="opt" data-c="${a[1]?1:0}">${esc(a[0])}</button>`).join("")}</div><div id="qf"></div></div></div></div>`;
+$("#qo").onclick=ev=>{const k=ev.target.dataset.c;if(k==null)return;[...$("#qo").children].forEach(x=>{x.disabled=true;if(x.dataset.c=="1")x.classList.add("ok");else if(x==ev.target)x.classList.add("no")});$("#qo").onclick=null;if(k=="1")QS.s++;else QS.m.push(q);
+$("#qf").innerHTML=`<p class="q2">${k=="1"?"🎉 Correct!":"❌ Not quite."} <span style="font-weight:normal">${esc(q.w)}</span></p><button class="pri" onclick="QS.n++;QS.cur=null;qr()">Next ➡️</button>`}}
+go(0);
+</script></body></html>
